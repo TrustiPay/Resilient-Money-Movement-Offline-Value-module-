@@ -1,25 +1,23 @@
 import React from "react";
-import { GlassCard } from "../components/Glass.jsx";
 import { useNavigate } from "react-router-dom";
+import { GlassCard } from "../components/Glass.jsx";
 
-function MethodCard({ title, subtitle, right, onClick, disabled }) {
+function MethodRow({ icon, title, right, onClick }) {
   return (
     <button
-      onClick={disabled ? undefined : onClick}
-      className={[
-        "w-full text-left rounded-3xl border border-trusti-stroke px-4 py-4 shadow-inset transition",
-        disabled ? "bg-white/5 opacity-60 cursor-not-allowed" : "bg-white/5 hover:bg-white/10",
-      ].join(" ")}
+      onClick={onClick}
+      className="w-full rounded-3xl border border-trusti-stroke2 bg-white/6 p-4 text-left shadow-inset transition hover:bg-white/10"
     >
-      <div className="flex items-center gap-3">
-        <div className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10 font-black">
-          {title[0]}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-trusti-accent font-extrabold text-black/80">
+            {icon}
+          </div>
+          <div>
+            <div className="text-base font-extrabold text-trusti-text">{title}</div>
+          </div>
         </div>
-        <div className="min-w-0">
-          <div className="text-sm font-extrabold">{title}</div>
-          <div className="text-xs text-trusti-muted">{subtitle}</div>
-        </div>
-        <div className="ml-auto text-xs text-trusti-muted">{right}</div>
+        <div className="text-xs font-bold text-trusti-muted">{right}</div>
       </div>
     </button>
   );
@@ -33,59 +31,28 @@ export default function OfflineMethods() {
       <GlassCard>
         <div className="text-base font-extrabold">Offline payment methods</div>
         <div className="mt-1 text-sm text-trusti-muted">
-          Choose a nearby method to record a payment without connectivity.
+          Choose a method to record a secure offline payment.
         </div>
 
-        <div className="mt-4 grid gap-3">
-          <MethodCard
+        <div className="mt-5 grid gap-3">
+          <MethodRow
+            icon="QR"
             title="QR payment"
-            subtitle="Scan or share signed payload"
-            right="Tap to open"
-            onClick={() => nav("/qr/send")}
+            right="Tap to continue"
+            onClick={() => nav("/offline/details?method=qr")}
           />
-          <MethodCard
+          <MethodRow
+            icon="Wi"
             title="Wi-Fi Direct"
-            subtitle="Nearby transfer (mock)"
-            right="Tap to open"
-            onClick={() => nav("/wifi/send")}
+            right="Tap to continue"
+            onClick={() => nav("/offline/details?method=wifi")}
           />
-          <MethodCard
+          <MethodRow
+            icon="Bt"
             title="Bluetooth"
-            subtitle="Nearby transfer (mock)"
-            right="Tap to open"
-            onClick={() => nav("/bt/send")}
+            right="Tap to continue"
+            onClick={() => nav("/offline/details?method=bt")}
           />
-        </div>
-
-        <div className="mt-4 rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-3 text-xs text-trusti-muted shadow-inset">
-          Tip: Use <span className="text-trusti-text font-bold">SENDER</span> to create payload, then switch to{" "}
-          <span className="text-trusti-text font-bold">RECEIVER</span> to verify/accept.
-        </div>
-      </GlassCard>
-
-      <GlassCard className="p-4">
-        <div className="text-sm font-extrabold">Receiver shortcuts</div>
-        <div className="mt-3 grid gap-2">
-          <button
-            onClick={() => nav("/qr/receive")}
-            className="rounded-3xl bg-trusti-accent px-4 py-3 text-sm font-extrabold text-black/80 shadow-soft hover:brightness-105 transition"
-          >
-            Receive via QR
-          </button>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              onClick={() => nav("/wifi/receive")}
-              className="rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-3 text-sm font-extrabold text-trusti-text shadow-inset hover:bg-white/10 transition"
-            >
-              Receive (Wi-Fi)
-            </button>
-            <button
-              onClick={() => nav("/bt/receive")}
-              className="rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-3 text-sm font-extrabold text-trusti-text shadow-inset hover:bg-white/10 transition"
-            >
-              Receive (BT)
-            </button>
-          </div>
         </div>
       </GlassCard>
     </div>

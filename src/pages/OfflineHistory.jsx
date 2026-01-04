@@ -1,126 +1,159 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { GlassCard } from "../components/Glass.jsx";
-import { getHistory, syncNowMock } from "../lib/store.js";
-import { money, initials, shortHash } from "../lib/util.js";
+import { getHistory, syncNowMock, getConnectivity } from "../lib/store.js";
+import { money, shortHash } from "../lib/util.js";
 
-function Badge({ children, tone = "muted" }) {
-  const cls =
-    tone === "good"
-      ? "text-trusti-mint"
-      : tone === "bad"
-      ? "text-trusti-bad"
-      : tone === "warn"
-      ? "text-trusti-warn"
-      : "text-trusti-muted";
-  return <span className={`text-[11px] font-extrabold ${cls}`}>{children}</span>;
+function safeStr(v) {
+  return typeof v === "string" ? v : "";
+}
+
+function chipClass(status) {
+  const base =
+    "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-extrabold shadow-inset";
+  if (status === "CONFIRMED") return `${base} border-emerald-400/40 bg-emerald-400/10 text-emerald-200`;
+  if (status === "PENDING_SYNC") return `${base} border-amber-400/40 bg-amber-400/10 text-amber-200`;
+  if (status?.startsWith("DOUBLE_SPEND")) return `${base} border-rose-400/40 bg-rose-400/10 text-rose-200`;
+  if (status === "REJECTED") return `${base} border-zinc-300/30 bg-white/5 text-white/70`;
+  if (status?.startsWith("PENDING")) return `${base} border-sky-400/40 bg-sky-400/10 text-sky-200`;
+  return `${base} border-white/15 bg-white/5 text-white/70`;
 }
 
 export default function OfflineHistory() {
-  const [tab, setTab] = useState("all");
-  const [tick, setTick] = useState(0);
-  const hist = useMemo(() => getHistory(), [tick]);
+  const [rows, setRows] = useState([]);
+  const [msg, setMsg] = useState("");
 
-  const filtered = useMemo(() => {
-    if (tab === "sent") return hist.filter((h) => h.direction === "OUT");
-    if (tab === "received") return hist.filter((h) => h.direction === "IN");
-    return hist;
-  }, [hist, tab]);
+  const connectivity = useMemo(() => getConnectivity?.() ?? { online: false }, []);
 
-  function runSync() {
-    const res = syncNowMock();
-    setTick((t) => t + 1);
-    alert(`Sync complete.\nConfirmed: ${res.confirmed}\nDouble spend: ${res.doubleSpent}`);
+  function refresh() {
+    const h = getHistory();
+    setRows(Array.isArray(h) ? h : []);
   }
 
-  function toneForStatus(s) {
-    if (s === "CONFIRMED") return "good";
-    if (String(s).includes("DOUBLE")) return "bad";
-    if (s === "PENDING_SYNC" || s === "PENDING_DELIVERY") return "warn";
-    return "muted";
+  useEffect(() => {
+    refresh();
+    // Optional: refresh when you come back to page
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function doSync() {
+    setMsg("");
+    try {
+      const r = syncNowMock();
+      refresh();
+      setMsg(`Sync completed: ${r.confirmed} confirmed, ${r.doubleSpent} double-spend.`);
+    } catch (e) {
+      setMsg(String(e?.message ?? e));
+    }
   }
 
   return (
     <div className="grid gap-4">
       <GlassCard>
-        <div className="flex items-center">
-          <div className="text-base font-extrabold">History</div>
-          <button
-            onClick={runSync}
-            className="ml-auto rounded-3xl bg-trusti-accent px-4 py-2 text-xs font-extrabold text-black/80 shadow-soft hover:brightness-105 transition"
-          >
-            Sync Now
-          </button>
-        </div>
-        <div className="mt-1 text-sm text-trusti-muted">Shows offline records and sync outcomes.</div>
+        <div className="flex items-start gap-3">
+          <div className="min-w-0">
+            <div className="text-base font-extrabold">Offline History</div>
+            <div className="mt-1 text-sm text-trusti-muted">
+              Shows locally recorded payments and their statuses.
+            </div>
+          </div>
 
-        <div className="mt-4 flex gap-2">
-          {[
-            ["all", "All"],
-            ["sent", "Sent"],
-            ["received", "Received"],
-          ].map(([k, label]) => (
+          <div className="ml-auto flex flex-col items-end gap-2">
+            <div className="text-xs text-trusti-muted">
+              Internet:{" "}
+              <span className={connectivity?.online ? "text-trusti-mint font-bold" : "text-amber-200 font-bold"}>
+                {connectivity?.online ? "Online" : "Offline"}
+              </span>
+            </div>
+
             <button
-              key={k}
-              onClick={() => setTab(k)}
-              className={[
-                "flex-1 rounded-3xl border border-trusti-stroke px-3 py-2 text-sm font-extrabold shadow-inset transition",
-                tab === k ? "bg-white/10 text-trusti-text" : "bg-white/5 text-trusti-muted hover:bg-white/10",
-              ].join(" ")}
+              onClick={doSync}
+              className="rounded-3xl bg-trusti-accent px-4 py-2 text-sm font-extrabold text-black/80 shadow-soft hover:brightness-105 transition"
             >
-              {label}
+              Sync Now
             </button>
-          ))}
+          </div>
+        </div>
+
+        {msg ? (
+          <div className="mt-3 rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-3 text-sm text-trusti-text shadow-inset">
+            {msg}
+          </div>
+        ) : null}
+
+        <div className="mt-4 grid gap-3">
+          {rows.length === 0 ? (
+            <div className="rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-4 text-sm text-trusti-muted shadow-inset">
+              No transactions yet.
+            </div>
+          ) : (
+            rows.map((t, idx) => {
+              const direction = safeStr(t.direction) || "—";
+              const status = safeStr(t.status) || "—";
+              const channel = safeStr(t.channel) || "—";
+              const sender = safeStr(t.sender) || "—";
+              const receiverLabel = safeStr(t.receiverLabel) || "—";
+              const currency = safeStr(t.currency) || "LKR";
+              const amount = Number(t.amount || 0);
+
+              const txId = safeStr(t.txId);
+              const spendToken = safeStr(t.spendToken);
+              const prevHash = safeStr(t.prevHash);
+              const hash = safeStr(t.hash);
+
+              return (
+                <div
+                  key={t.id ?? `${t.txId ?? "row"}-${idx}`}
+                  className="rounded-3xl border border-trusti-stroke bg-white/5 p-4 shadow-inset"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-extrabold text-trusti-text">
+                        {direction === "OUT" ? "Sent" : "Received"} • {channel}
+                      </div>
+                      <div className="mt-0.5 text-xs text-trusti-muted">
+                        {sender} → {receiverLabel}
+                      </div>
+                    </div>
+
+                    <div className="ml-auto text-right">
+                      <div className="text-sm font-extrabold text-trusti-mint">
+                        {currency} {money(amount)}
+                      </div>
+                      <div className={chipClass(status)}>{status}</div>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 grid gap-1 text-[11px] text-trusti-muted">
+                    {txId ? (
+                      <div>
+                        <span className="text-trusti-faint">TxId:</span> {txId}
+                      </div>
+                    ) : null}
+
+                    {spendToken ? (
+                      <div>
+                        <span className="text-trusti-faint">SpendToken:</span> {spendToken}
+                      </div>
+                    ) : null}
+
+                    {prevHash ? (
+                      <div>
+                        <span className="text-trusti-faint">PrevHash:</span> {shortHash(prevHash)}
+                      </div>
+                    ) : null}
+
+                    {hash ? (
+                      <div>
+                        <span className="text-trusti-faint">Hash:</span> {shortHash(hash)}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
       </GlassCard>
-
-      <div className="grid gap-3">
-        {filtered.map((h, idx) => {
-          const sender = String(h.sender || "");
-          const receiverLabel = String(h.receiverLabel || "");
-          const status = String(h.status || "—");
-          const channel = String(h.channel || "—");
-          const amount = Number(h.amount || 0);
-          const currency = String(h.currency || "LKR");
-
-          return (
-            <GlassCard key={`${h.txId || idx}-${idx}`} className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10 font-extrabold">
-                  {initials(h.direction === "OUT" ? receiverLabel : sender)}
-                </div>
-
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-extrabold">
-                    {h.direction === "OUT" ? `Sent to ${receiverLabel}` : `Received from ${sender}`}
-                  </div>
-                  <div className="text-xs text-trusti-muted truncate">
-                    {h.note ? String(h.note) : "No note"} • {channel}
-                  </div>
-                </div>
-
-                <div className="ml-auto text-right">
-                  <div className={`text-sm font-extrabold ${h.direction === "OUT" ? "text-trusti-muted" : "text-trusti-mint"}`}>
-                    {h.direction === "OUT" ? "-" : "+"} {currency} {money(amount)}
-                  </div>
-                  <Badge tone={toneForStatus(status)}>{status}</Badge>
-                </div>
-              </div>
-
-              <div className="mt-3 grid gap-1 text-[11px] text-trusti-muted">
-                <div><span className="text-trusti-faint">TxId:</span> {String(h.txId || "—")}</div>
-                <div><span className="text-trusti-faint">PrevHash:</span> {shortHash(h.prevHash)}</div>
-                <div><span className="text-trusti-faint">Hash:</span> {shortHash(h.hash)}</div>
-              </div>
-            </GlassCard>
-          );
-        })}
-
-        {!filtered.length ? (
-          <GlassCard>
-            <div className="text-sm text-trusti-muted">No records yet. Create a payload and accept it as receiver.</div>
-          </GlassCard>
-        ) : null}
-      </div>
     </div>
   );
 }

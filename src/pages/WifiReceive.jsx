@@ -1,142 +1,140 @@
 import React, { useState } from "react";
 import { GlassCard } from "../components/Glass.jsx";
-import {
-  popInbox,
-  verifyIncomingPayload,
-  acceptIncoming,
-  rejectIncoming,
-} from "../lib/store.js";
-import { initials, money, shortHash } from "../lib/util.js";
+import { createOfflineQrPayload, pushInbox, getDraft } from "../lib/store.js";
+import { initials, money } from "../lib/util.js";
 
-export default function WifiReceive() {
-  const [payload, setPayload] = useState("");
-  const [parsed, setParsed] = useState(null);
+const MOCK_DEVICES = [
+  { id: "dev-1", name: "Kevin’s Phone" },
+  { id: "dev-2", name: "Asha’s Phone" },
+  { id: "dev-3", name: "Store POS Terminal" },
+];
+
+export default function WifiSend() {
+  const d = getDraft();
+
+  const [discovering, setDiscovering] = useState(false);
+  const [selected, setSelected] = useState(null);
+  const [connected, setConnected] = useState(false);
+
+  const [payloadJson, setPayloadJson] = useState("");
   const [msg, setMsg] = useState("");
 
-  function pullIncoming() {
-    const item = popInbox();
-    if (!item) return setMsg("No incoming Wi-Fi payload.");
-    setPayload(item.payloadJson);
-    setParsed(null);
-    setMsg("Incoming payload loaded (mock Wi-Fi Direct).");
-  }
-
-  async function verify() {
+  async function preparePayload() {
     setMsg("");
     try {
-      const tx = await verifyIncomingPayload(payload);
-      setParsed(tx);
-      setMsg("Verified: hash + signature OK.");
-    } catch (e) {
-      setParsed(null);
-      setMsg(String(e.message ?? e));
-    }
-  }
-
-  function accept() {
-    if (!parsed) return;
-    try {
-      acceptIncoming(parsed);
-      setMsg("Accepted and recorded (pending sync).");
-      setParsed(null);
-      setPayload("");
+      // ✅ Use the function that actually exists in your store
+      const json = await createOfflineQrPayload("Wi-Fi");
+      setPayloadJson(json);
+      setMsg("Payload prepared (hash-chain + signature).");
     } catch (e) {
       setMsg(String(e.message ?? e));
     }
   }
 
-  function reject() {
-    if (!parsed) return;
-    rejectIncoming(parsed);
-    setMsg("Rejected and recorded.");
-    setParsed(null);
-    setPayload("");
+  function startDiscovery() {
+    setDiscovering(true);
+    setSelected(null);
+    setConnected(false);
+    setMsg("Searching nearby devices (mock Wi-Fi Direct)...");
+    setTimeout(() => setMsg("Devices found. Select one to connect."), 700);
+  }
+
+  function connectDevice(dev) {
+    setSelected(dev);
+    setConnected(false);
+    setMsg(`Connecting to ${dev.name}...`);
+    setTimeout(() => {
+      setConnected(true);
+      setMsg(`Connected to ${dev.name}. Ready to send.`);
+    }, 700);
+  }
+
+  function send() {
+    if (!payloadJson) return setMsg("Prepare payload first.");
+    if (!connected || !selected) return setMsg("Connect to a device first.");
+    pushInbox(payloadJson);
+    setMsg(`Sent to ${selected.name} over Wi-Fi Direct (mock).`);
   }
 
   return (
     <div className="grid gap-4">
       <GlassCard>
-        <div className="text-base font-extrabold">Wi-Fi Receive</div>
+        <div className="text-base font-extrabold">Wi-Fi Direct</div>
         <div className="mt-1 text-sm text-trusti-muted">
-          Pull incoming (mock) or paste payload JSON.
+          Nearby transfer using local connection (mock transport).
         </div>
+
+        <div className="mt-5 rounded-3xl border border-trusti-stroke bg-white/5 p-4 shadow-inset">
+          <div className="flex items-center gap-3">
+            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 font-extrabold">
+              {initials(d.receiverLabel)}
+            </div>
+            <div className="min-w-0">
+              <div className="truncate text-sm font-extrabold">{d.receiverLabel}</div>
+              <div className="text-xs text-trusti-muted">{d.note ? d.note : "No note"}</div>
+            </div>
+            <div className="ml-auto text-right">
+              <div className="text-sm font-extrabold text-trusti-text">- LKR {money(d.amount)}</div>
+              <div className="text-[10px] text-trusti-muted">Offline • Wi-Fi</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-2">
+          <button
+            onClick={preparePayload}
+            className="w-full rounded-3xl bg-trusti-accent px-4 py-4 text-sm font-extrabold text-black/80 shadow-soft hover:brightness-105 transition"
+          >
+            Prepare Payload
+          </button>
+
+          <button
+            onClick={startDiscovery}
+            className="w-full rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-4 text-sm font-extrabold text-trusti-text shadow-inset hover:bg-white/10 transition"
+          >
+            Start Discovery
+          </button>
+        </div>
+
+        {discovering ? (
+          <div className="mt-4 grid gap-2">
+            <div className="text-sm font-bold text-trusti-text">Nearby devices</div>
+            {MOCK_DEVICES.map((dev) => (
+              <button
+                key={dev.id}
+                onClick={() => connectDevice(dev)}
+                className={[
+                  "rounded-3xl border px-4 py-4 text-left shadow-inset transition",
+                  selected?.id === dev.id
+                    ? "border-trusti-stroke2 bg-white/10 ring-1 ring-trusti-mint/30"
+                    : "border-trusti-stroke bg-white/5 hover:bg-white/10",
+                ].join(" ")}
+              >
+                <div className="text-sm font-extrabold">{dev.name}</div>
+                <div className="text-xs text-trusti-muted">Tap to connect</div>
+              </button>
+            ))}
+          </div>
+        ) : null}
 
         <div className="mt-4 flex gap-2">
           <button
-            onClick={pullIncoming}
-            className="flex-1 rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-3 text-sm font-bold text-trusti-text shadow-inset hover:bg-white/10 transition"
-          >
-            Pull Incoming
-          </button>
-          <button
-            onClick={verify}
+            onClick={send}
             className="flex-1 rounded-3xl bg-trusti-accent px-4 py-3 text-sm font-extrabold text-black/80 shadow-soft hover:brightness-105 transition"
           >
-            Verify
+            Send
           </button>
+          <a
+            href="/offline/wifi/receive"
+            className="flex-1 rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-3 text-center text-sm font-extrabold text-trusti-text shadow-inset hover:bg-white/10 transition"
+          >
+            Open Receiver
+          </a>
         </div>
-
-        <textarea
-          className="mt-3 w-full rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-4 text-xs text-trusti-text outline-none shadow-inset placeholder:text-white/25"
-          rows={9}
-          value={payload}
-          onChange={(e) => setPayload(e.target.value)}
-          placeholder="Paste payload JSON here…"
-        />
 
         {msg ? (
           <div className="mt-3 rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-3 text-sm shadow-inset">
             {msg}
-          </div>
-        ) : null}
-
-        {parsed ? (
-          <div className="mt-4 rounded-3xl border border-trusti-stroke bg-white/5 p-4 shadow-inset">
-            <div className="flex items-center gap-3">
-              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 font-extrabold">
-                {initials(parsed.sender)}
-              </div>
-              <div className="min-w-0">
-                <div className="truncate text-sm font-extrabold">{parsed.sender}</div>
-                <div className="text-xs text-trusti-muted">{parsed.note || "No note"}</div>
-              </div>
-              <div className="ml-auto text-right">
-                <div className="text-sm font-extrabold text-trusti-mint">
-                  + {parsed.currency} {money(parsed.amount)}
-                </div>
-                <div className="text-[10px] text-trusti-muted">Wi-Fi</div>
-              </div>
-            </div>
-
-            <div className="mt-3 grid gap-1 text-[11px] text-trusti-muted">
-              <div>
-                <span className="text-trusti-faint">SpendToken:</span> {parsed.spendToken}
-              </div>
-              <div>
-                <span className="text-trusti-faint">TxId:</span> {parsed.txId}
-              </div>
-              <div>
-                <span className="text-trusti-faint">PrevHash:</span> {shortHash(parsed.prevHash)}
-              </div>
-              <div>
-                <span className="text-trusti-faint">Hash:</span> {shortHash(parsed.hash)}
-              </div>
-            </div>
-
-            <div className="mt-3 flex gap-2">
-              <button
-                onClick={accept}
-                className="flex-1 rounded-3xl bg-trusti-accent px-4 py-3 text-sm font-extrabold text-black/80 shadow-soft hover:brightness-105 transition"
-              >
-                Accept
-              </button>
-              <button
-                onClick={reject}
-                className="flex-1 rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-3 text-sm font-extrabold text-trusti-text shadow-inset hover:bg-white/10 transition"
-              >
-                Reject
-              </button>
-            </div>
           </div>
         ) : null}
       </GlassCard>

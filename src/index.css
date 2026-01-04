@@ -1,21 +1,3 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-:root {
-  color-scheme: dark;
-}
-
-html, body, #root {
-  height: 100%;
-}
-
-body {
-  margin: 0;
-  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
-  background:
-    radial-gradient(900px 500px at 15% 20%, rgba(33, 230, 193, 0.18), transparent 60%),
-    radial-gradient(900px 520px at 80% 10%, rgba(42, 116, 255, 0.20), transparent 55%),
-    linear-gradient(180deg, #050816 0%, #070B1A 35%, #070B1A 100%);
-  color: rgba(255,255,255,0.92);
-}
