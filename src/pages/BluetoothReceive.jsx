@@ -101,7 +101,7 @@ export default function BluetoothReceive() {
                 <div className="text-xs text-trusti-muted">{parsed.note || "No note"}</div>
               </div>
               <div className="ml-auto text-right">
-                <div className="text-sm font-extrabold text-trusti-mint">
+                <div className="text-sm font-extrabold text-trusti-cyan">
                   + {parsed.currency} {money(parsed.amount)}
                 </div>
                 <div className="text-[10px] text-trusti-muted">Bluetooth</div>

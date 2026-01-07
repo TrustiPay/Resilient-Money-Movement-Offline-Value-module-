@@ -119,7 +119,7 @@ export default function BluetoothSend() {
                 className={[
                   "rounded-3xl border px-4 py-4 text-left shadow-inset transition",
                   selected?.id === dev.id
-                    ? "border-trusti-stroke2 bg-white/10 ring-1 ring-trusti-mint/30"
+                    ? "border-trusti-stroke2 bg-white/10 ring-1 ring-trusti-cyan/80"
                     : "border-trusti-stroke bg-white/5 hover:bg-white/10",
                 ].join(" ")}
               >

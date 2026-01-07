@@ -107,7 +107,7 @@ export default function QrReceive() {
                 </div>
               </div>
               <div className="ml-auto text-right">
-                <div className="text-sm font-extrabold text-trusti-mint">
+                <div className="text-sm font-extrabold text-trusti-cyan">
                   + {parsed.currency} {money(parsed.amount)}
                 </div>
                 <div className="text-[10px] text-trusti-muted">QR</div>

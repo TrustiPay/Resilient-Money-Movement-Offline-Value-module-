@@ -60,7 +60,7 @@ export default function OfflineHistory() {
           <div className="ml-auto flex flex-col items-end gap-2">
             <div className="text-xs text-trusti-muted">
               Internet:{" "}
-              <span className={connectivity?.online ? "text-trusti-mint font-bold" : "text-amber-200 font-bold"}>
+              <span className={connectivity?.online ? "text-trusti-cyan font-bold" : "text-amber-200 font-bold"}>
                 {connectivity?.online ? "Online" : "Offline"}
               </span>
             </div>
@@ -116,7 +116,7 @@ export default function OfflineHistory() {
                     </div>
 
                     <div className="ml-auto text-right">
-                      <div className="text-sm font-extrabold text-trusti-mint">
+                      <div className="text-sm font-extrabold text-trusti-cyan">
                         {currency} {money(amount)}
                       </div>
                       <div className={chipClass(status)}>{status}</div>

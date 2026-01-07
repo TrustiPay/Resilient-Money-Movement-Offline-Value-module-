@@ -58,7 +58,7 @@ export default function PaymentDetails() {
             <input
               value={sender}
               onChange={(e) => setSender(e.target.value)}
-              className="mt-2 w-full rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-4 text-sm text-trusti-text outline-none shadow-inset placeholder:text-white/30 focus:ring-2 focus:ring-trusti-mint/30"
+              className="mt-2 w-full rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-4 text-sm text-trusti-text outline-none shadow-inset placeholder:text-white/30 focus:ring-2 focus:ring-trusti-cyan/80"
             />
           </div>
 
@@ -68,7 +68,7 @@ export default function PaymentDetails() {
               value={receiverLabel}
               onChange={(e) => setReceiverLabel(e.target.value)}
               placeholder="Type contact label (e.g., Kevin at work)"
-              className="mt-2 w-full rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-4 text-sm text-trusti-text outline-none shadow-inset placeholder:text-white/30 focus:ring-2 focus:ring-trusti-mint/30"
+              className="mt-2 w-full rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-4 text-sm text-trusti-text outline-none shadow-inset placeholder:text-white/30 focus:ring-2 focus:ring-trusti-cyan/80"
             />
             <div className="mt-2 text-xs text-trusti-faint">
               Use a label that the receiver can recognize.
@@ -101,7 +101,7 @@ export default function PaymentDetails() {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Add a note (optional)"
-              className="mt-2 w-full rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-4 text-sm text-trusti-text outline-none shadow-inset placeholder:text-white/30 focus:ring-2 focus:ring-trusti-mint/30"
+              className="mt-2 w-full rounded-3xl border border-trusti-stroke bg-white/5 px-4 py-4 text-sm text-trusti-text outline-none shadow-inset placeholder:text-white/30 focus:ring-2 focus:ring-trusti-cyan/80"
             />
           </div>
 

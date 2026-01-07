@@ -1,6 +1,7 @@
 import React from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { getIdentity, getRole, setRole, getConnectivity, setConnectivity } from "../lib/store.js";
+import Logo from "../assets/logo.png";
 
 function Tab({ to, label, icon }) {
   const cls = ({ isActive }) =>
@@ -8,7 +9,7 @@ function Tab({ to, label, icon }) {
       "flex-1 rounded-2xl px-4 py-3 text-sm font-semibold transition",
       "border border-trusti-stroke shadow-inset",
       isActive
-        ? "bg-white/5 text-trusti-text ring-1 ring-trusti-mint/40"
+        ? "bg-white/5 text-trusti-text ring-1 ring-trusti-cyan/40"
         : "bg-white/0 text-trusti-muted hover:bg-white/5",
     ].join(" ");
 
@@ -53,16 +54,9 @@ export default function MobileShell() {
         {/* Header */}
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-2xl bg-trusti-accent shadow-glow">
-              <span className="text-sm font-extrabold text-black/80">T</span>
-            </div>
-            <div className="leading-tight">
-              <div className="text-sm font-bold">TrustiPay</div>
-              <div className="text-xs text-trusti-muted">Offline secure payments</div>
-            </div>
+      
+            <img src={Logo} alt="TrustiPay Logo" className="h-15 w-auto"/>
           </div>
-
-          <div className="text-sm font-extrabold tracking-wide">{title}</div>
 
           {/* Role + Online toggle */}
           <div className="flex items-center gap-2 rounded-2xl border border-trusti-stroke bg-white/5 px-3 py-2 shadow-inset">
@@ -79,7 +73,7 @@ export default function MobileShell() {
               className={[
                 "rounded-xl border px-3 py-1 text-[11px] font-extrabold transition",
                 conn.online
-                  ? "border-trusti-stroke2 bg-white/10 text-trusti-mint"
+                  ? "border-trusti-stroke2 bg-white/10 text-trusti-cyan"
                   : "border-trusti-stroke bg-white/5 text-trusti-muted hover:bg-white/10",
               ].join(" ")}
               title="Toggle connectivity"

@@ -12,7 +12,7 @@ export default function Segmented({ value, onChange, items }) {
             className={[
               "flex-1 rounded-2xl px-3 py-2 text-sm font-extrabold transition border",
               active
-                ? "bg-white/5 border-trusti-stroke2 ring-1 ring-trusti-mint/35 text-trusti-text"
+                ? "bg-white/5 border-trusti-stroke2 ring-1 ring-trusti-cyan/ text-trusti-text"
                 : "bg-transparent border-trusti-stroke text-trusti-muted hover:bg-white/5",
             ].join(" ")}
           >

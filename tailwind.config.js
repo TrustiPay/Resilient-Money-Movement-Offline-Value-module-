@@ -16,6 +16,7 @@ export default {
           faint: "rgba(255,255,255,0.40)",
           teal: "#306D82",
           mint: "#67BF91",
+          cyan: "#00d3f3",
         },
       },
       boxShadow: {
